@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wedge — Get Paid. Automatically.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f2eb;
+      --accent: #e8441a;
+      --accent2: #2a6e3f;
+      --muted: #8a8680;
+      --card: #ffffff;
+      --border: #e0dbd2;
+      --stripe-blue: #635bff;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCREENS ─── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ─── LANDING ─── */
+    #landing {
+      position: relative;
+      background: var(--ink);
+      color: var(--paper);
+      overflow: hidden;
+    }
+
+    .land-bg {
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,.04) 60px),
+        repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,.04) 60px);
+      pointer-events: none;
+    }
+
+    .land-blob {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e8441a33 0%, transparent 70%);
+      top: -150px; right: -150px;
+      pointer-events: none;
+    }
+
+    nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: .08em;
+      color: var(--paper);
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-pill {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--paper);
+      padding: 10px 22px;
+      border-radius: 100px;
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .nav-pill:hover { background: rgba(255,255,255,.16); }
+
+    .hero {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 120px;
+      z-index: 5;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(232,68,26,.15);
+      border: 1px solid rgba(232,68,26,.3);
+      color: #ff7a55;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 36px;
+      animation: fadeUp .6s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      line-height: .92;
+      letter-spacing: .01em;
+      margin-bottom: 32px;
+      animation: fadeUp .6s .1s ease both;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: rgba(245,242,235,.65);
+      max-width: 540px;
+      line-height: 1.65;
+      margin-bottom: 52px;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .6s .3s ease both;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 24px rgba(232,68,26,.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,68,26,.5); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: rgba(245,242,235,.7);
+      border: 1px solid rgba(255,255,255,.2);
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.5); color: white; }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      padding: 48px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      animation: fadeUp .6s .4s ease both;
+    }
+
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      letter-spacing: .05em;
+    }
+    .stat-label {
+      font-size: .8rem;
+      color: rgba(245,242,235,.45);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-top: 4px;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .section-how {
+      background: var(--paper);
+      padding: 100px 48px;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .75rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-how h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: .02em;
+      margin-bottom: 64px;
+      max-width: 600px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 900px;
+    }
+
+    .step {
+      background: var(--paper);
+      padding: 40px 36px;
+    }
+
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ─── CONNECT SCREEN ─── */
+    #connect {
+      background: var(--paper);
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+
+    .connect-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 56px 48px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 8px 48px rgba(0,0,0,.06);
+    }
+
+    .connect-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: .08em;
+      color: var(--ink);
+      margin-bottom: 40px;
+    }
+    .connect-logo span { color: var(--accent); }
+
+    .connect-card h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: .02em;
+      margin-bottom: 12px;
+    }
+
+    .connect-card p {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    .stripe-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--stripe-blue);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .15s;
+      box-shadow: 0 4px 20px rgba(99,91,255,.35);
+    }
+    .stripe-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+    .stripe-icon {
+      width: 28px; height: 28px;
+      background: rgba(255,255,255,.25);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700;
+    }
+
+    .connect-fine {
+      margin-top: 20px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .connect-fine a { color: var(--accent); text-decoration: none; }
+
+    /* ─── LOADING ─── */
+    #loading {
+      background: var(--ink);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      color: var(--paper);
+    }
+
+    .loader-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: .08em;
+    }
+    .loader-logo span { color: var(--accent); }
+
+    .loader-bar {
+      width: 240px; height: 3px;
+      background: rgba(255,255,255,.1);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .loader-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 100px;
+      animation: loadBar 1.8s ease forwards;
+    }
+    .loader-text {
+      font-size: .85rem;
+      color: rgba(245,242,235,.5);
+      font-family: 'DM Mono', monospace;
+    }
+
+    @keyframes loadBar {
+      0% { width: 0%; }
+      40% { width: 60%; }
+      70% { width: 80%; }
+      100% { width: 100%; }
+    }
+
+    /* ─── DASHBOARD ─── */
+    #dashboard {
+      background: var(--paper);
+      flex-direction: column;
+    }
+
+    .dash-nav {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .dash-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: .08em;
+    }
+    .dash-logo span { color: var(--accent); }
+
+    .dash-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .875rem;
+      color: var(--muted);
+    }
+
+    .avatar {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: .8rem;
+    }
+
+    .dash-body {
+      flex: 1;
+      padding: 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dash-header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      letter-spacing: .02em;
+      line-height: 1;
+    }
+
+    .dash-header p { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+
+    .connected-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0faf4;
+      border: 1px solid #b8e6c8;
+      color: var(--accent2);
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+
+    /* ─── STATS CARDS ─── */
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .stat-card-label {
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .stat-card-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: .02em;
+      line-height: 1;
+    }
+
+    .stat-card-value.red { color: var(--accent); }
+    .stat-card-value.green { color: var(--accent2); }
+
+    .stat-card-sub {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ─── INVOICE TABLE ─── */
+    .table-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .table-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--paper);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tab {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: .8rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .15s;
+      border: none;
+      background: transparent;
+    }
+    .tab.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 24px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf8; }
+
+    td {
+      padding: 16px 24px;
+      vertical-align: middle;
+    }
+
+    .client-name { font-weight: 600; }
+    .invoice-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .amount {
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+    }
+
+    .overdue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff0ec;
+      color: var(--accent);
+      border: 1px solid #ffd0c0;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+
+    .paid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f0faf4;
+      color: var(--accent2);
+      border: 1px solid #b8e6c8;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+
+    .reminder-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reminder-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+    }
+    .reminder-dot.sent { background: var(--accent2); }
+    .reminder-dot.pending { background: #f5c842; }
+    .reminder-dot.none { background: var(--border); }
+
+    .action-btn {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: .8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .action-btn:hover {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .action-btn.danger:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ─── EMAIL PREVIEW MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(13,13,13,.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.2);
+      animation: modalIn .2s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(.96) translateY(8px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 { font-size: 1rem; font-weight: 600; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1.3rem;
+      line-height: 1;
+      padding: 4px;
+    }
+    .modal-close:hover { color: var(--ink); }
+
+    .email-preview {
+      padding: 24px;
+    }
+
+    .email-meta {
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .email-meta-row {
+      display: flex;
+      gap: 8px;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .email-meta-row:last-child { margin-bottom: 0; }
+    .email-meta-row strong { color: var(--ink); min-width: 50px; }
+
+    .email-body {
+      font-size: .9rem;
+      line-height: 1.8;
+      color: #333;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .email-body .greeting { margin-bottom: 16px; }
+    .email-body .closing { margin-top: 16px; }
+    .email-body .pay-btn {
+      display: inline-block;
+      margin: 16px 0;
+      background: var(--stripe-blue);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .9rem;
+      text-decoration: none;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-send {
+      background: var(--accent2);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn-send:hover { opacity: .85; }
+
+    /* ─── SETTINGS PANEL ─── */
+    .settings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .settings-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .settings-card h3 {
+      font-size: .9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .settings-card p {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .toggle-row:last-child { margin-bottom: 0; }
+
+    .toggle-label {
+      font-size: .85rem;
+      color: var(--ink);
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px; height: 22px;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: var(--border);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: .2s;
+    }
+
+    .toggle input:checked + .toggle-slider { background: var(--accent2); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: .875rem;
+      font-weight: 500;
+      z-index: 200;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform .3s, opacity .3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 1rem; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 700px) {
+      nav { padding: 20px 24px; }
+      .stats-row { gap: 32px; flex-wrap: wrap; }
+      .section-how { padding: 60px 24px; }
+      .dash-body { padding: 24px 16px; }
+      .dash-nav { padding: 0 20px; }
+      .settings-row { grid-template-columns: 1fr; }
+      th:nth-child(4), td:nth-child(4),
+      th:nth-child(5), td:nth-child(5) { display: none; }
+      .connect-card { padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ LANDING ═══════════════ -->
+<section id="landing" class="screen active">
+  <div class="land-bg"></div>
+  <div class="land-blob"></div>
+
+  <nav>
+    <div class="logo">Wedge<span>.</span></div>
+    <button class="nav-pill" onclick="showScreen('connect')">Get started →</button>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-eyebrow">⚡ Automated invoice recovery</div>
+    <h1>Stop chasing.<em>Get paid.</em></h1>
+    <p>Connect your Stripe account and Wedge automatically emails your clients when invoices go overdue. Zero setup. Zero awkwardness.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="showScreen('connect')">Connect Stripe — it's free</button>
+      <button class="btn-ghost" onclick="document.querySelector('.section-how').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">94%</div>
+      <div class="stat-label">Recovery rate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2 min</div>
+      <div class="stat-label">To set up</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">$0</div>
+      <div class="stat-label">To start</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS (part of landing scroll) -->
+<div class="section-how" id="howItWorks" style="display:none;">
+  <div class="section-label">// How it works</div>
+  <h2>Three steps.<br>Then nothing.</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Connect Stripe</h3>
+      <p>One click OAuth. We read your invoices — nothing else. No credit card needed.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>We watch your invoices</h3>
+      <p>Wedge checks every few hours. The moment an invoice goes overdue, we're on it.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Clients get reminded</h3>
+      <p>Professional, warm emails go out at day 1, 7, and 14. Sent in your business name.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Invoice gets paid</h3>
+      <p>Stripe notifies us. Reminders stop automatically. You never had to think about it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONNECT ═══════════════ -->
+<section id="connect" class="screen">
+  <div class="connect-card" style="margin:auto;">
+    <div class="connect-logo">Wedge<span>.</span></div>
+    <h2>Connect your Stripe account</h2>
+    <p>We'll read your invoices and start sending automatic reminders to overdue clients. Takes about 30 seconds.</p>
+
+    <button class="stripe-btn" onclick="simulateConnect()">
+      <div class="stripe-icon">S</div>
+      Connect with Stripe
+    </button>
+
+    <p class="connect-fine">
+      By connecting, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+      We request read-only access to your invoices.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════ LOADING ═══════════════ -->
+<section id="loading" class="screen">
+  <div class="loader-logo">Wedge<span>.</span></div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-text" id="loaderText">Connecting to Stripe...</div>
+</section>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<section id="dashboard" class="screen">
+  <div class="dash-nav">
+    <div class="dash-logo">Wedge<span>.</span></div>
+    <div class="dash-user">
+      <div class="avatar">AC</div>
+      <span>Acme Co.</span>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <div class="dash-header">
+      <div>
+        <h1>Invoice Dashboard</h1>
+        <p>Wedge is watching 12 active invoices for you.</p>
+      </div>
+      <div class="connected-badge">
+        <div class="dot"></div>
+        Stripe connected
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-card-label">Overdue invoices</div>
+        <div class="stat-card-value red">6</div>
+        <div class="stat-card-sub">$14,820 outstanding</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Reminders sent</div>
+        <div class="stat-card-value">9</div>
+        <div class="stat-card-sub">This month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Recovered this month</div>
+        <div class="stat-card-value green">$8,400</div>
+        <div class="stat-card-sub">3 invoices paid after reminder</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Avg days to pay</div>
+        <div class="stat-card-value">4.2</div>
+        <div class="stat-card-sub">After first reminder</div>
+      </div>
+    </div>
+
+    <!-- Invoice table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Overdue Invoices</h2>
+        <div class="table-tabs">
+          <button class="tab active" onclick="filterTab(this,'overdue')">Overdue</button>
+          <button class="tab" onclick="filterTab(this,'all')">All invoices</button>
+          <button class="tab" onclick="filterTab(this,'paid')">Paid</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Invoice</th>
+            <th>Amount</th>
+            <th>Days overdue</th>
+            <th>Reminders</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="invoiceTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings-row">
+      <div class="settings-card">
+        <h3>Reminder schedule</h3>
+        <p>When should Wedge send reminder emails?</p>
+        <div class="toggle-row">
+          <span class="toggle-label">Day 1 overdue</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Day 7 overdue</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Day 14 overdue</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Day 30 overdue</span>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>Email settings</h3>
+        <p>Customize how reminders appear to your clients.</p>
+        <div class="toggle-row">
+          <span class="toggle-label">Send from your business name</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Include Stripe payment link</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">BCC yourself on reminders</span>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Pause reminders on weekends</span>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ EMAIL PREVIEW MODAL ═══════════════ -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📧 Reminder email preview</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="email-preview">
+      <div class="email-meta">
+        <div class="email-meta-row"><strong>To:</strong> <span id="previewTo"></span></div>
+        <div class="email-meta-row"><strong>From:</strong> Acme Co. &lt;invoices@acmeco.com&gt;</div>
+        <div class="email-meta-row"><strong>Subject:</strong> <span id="previewSubject"></span></div>
+      </div>
+      <div class="email-body" id="previewBody"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn" onclick="closeModal()">Cancel</button>
+      <button class="btn-send" onclick="sendReminder()">Send now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">Reminder sent!</span>
+</div>
+
+<script>
+// ─── DATA ───
+const invoices = [
+  { id:'INV-1042', client:'Bright Studio', email:'hello@brightstudio.co', amount:4200, daysOverdue:14, reminders:2, status:'overdue' },
+  { id:'INV-1039', client:'Nova Partners', email:'accounts@novapartners.com', amount:2800, daysOverdue:9,  reminders:1, status:'overdue' },
+  { id:'INV-1038', client:'Helix Agency',  email:'finance@helixagency.io',  amount:1950, daysOverdue:7,  reminders:1, status:'overdue' },
+  { id:'INV-1035', client:'Drift Co.',     email:'billing@driftco.com',     amount:3200, daysOverdue:3,  reminders:1, status:'overdue' },
+  { id:'INV-1031', client:'Pulse Media',   email:'ap@pulsemedia.net',       amount:1670, daysOverdue:2,  reminders:0, status:'overdue' },
+  { id:'INV-1029', client:'Orion Labs',    email:'ops@orionlabs.ai',        amount:1000, daysOverdue:1,  reminders:0, status:'overdue' },
+  { id:'INV-1027', client:'Cedar Works',   email:'cedar@cedarworks.com',    amount:2800, daysOverdue:0,  reminders:3, status:'paid'    },
+  { id:'INV-1024', client:'Lumen Design',  email:'lumen@lumendesign.co',    amount:3200, daysOverdue:0,  reminders:2, status:'paid'    },
+  { id:'INV-1020', client:'Axon Group',    email:'axon@axongroup.com',      amount:2400, daysOverdue:0,  reminders:2, status:'paid'    },
+];
+
+let currentFilter = 'overdue';
+let currentInvoice = null;
+
+// ─── SCREEN MANAGEMENT ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'landing') {
+    document.getElementById('howItWorks').style.display = 'block';
+  }
+}
+
+// ─── SIMULATE STRIPE CONNECT ───
+function simulateConnect() {
+  showScreen('loading');
+  const msgs = ['Connecting to Stripe...','Fetching invoices...','Scanning overdue payments...','Setting up reminders...','Almost ready...'];
+  let i = 0;
+  const interval = setInterval(() => {
+    i++;
+    if (i < msgs.length) document.getElementById('loaderText').textContent = msgs[i];
+    else {
+      clearInterval(interval);
+      setTimeout(() => {
+        showScreen('dashboard');
+        renderTable(currentFilter);
+      }, 400);
+    }
+  }, 360);
+}
+
+// ─── TABLE ───
+function renderTable(filter) {
+  const tbody = document.getElementById('invoiceTableBody');
+  const data = filter === 'all' ? invoices : invoices.filter(inv => inv.status === filter);
+
+  tbody.innerHTML = data.map(inv => `
+    <tr>
+      <td>
+        <div class="client-name">${inv.client}</div>
+        <div class="invoice-num">${inv.email}</div>
+      </td>
+      <td><span class="invoice-num">${inv.id}</span></td>
+      <td><span class="amount">$${inv.amount.toLocaleString()}</span></td>
+      <td>
+        ${inv.status === 'paid'
+          ? '<span class="paid-badge">✓ Paid</span>'
+          : `<span class="overdue-badge">⚠ ${inv.daysOverdue}d overdue</span>`}
+      </td>
+      <td>
+        <div class="reminder-status">
+          <div class="reminder-dot ${inv.reminders > 0 ? 'sent' : inv.status === 'overdue' ? 'pending' : 'none'}"></div>
+          <span style="font-size:.82rem;color:var(--muted)">${inv.reminders} sent</span>
+        </div>
+      </td>
+      <td>
+        ${inv.status === 'overdue'
+          ? `<button class="action-btn" onclick="previewEmail('${inv.id}')">Preview & send</button>`
+          : `<span style="font-size:.8rem;color:var(--muted)">Auto-stopped</span>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterTab(btn, filter) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+  renderTable(filter);
+}
+
+// ─── EMAIL PREVIEW ───
+function previewEmail(invoiceId) {
+  const inv = invoices.find(i => i.id === invoiceId);
+  currentInvoice = inv;
+
+  const dayLabel = inv.daysOverdue === 1 ? '1 day' : `${inv.daysOverdue} days`;
+  const subjectMap = {
+    0: `Friendly reminder: Invoice ${inv.id} is now overdue`,
+    1: `Friendly reminder: Invoice ${inv.id} is 1 day overdue`,
+    7: `Following up: Invoice ${inv.id} — ${dayLabel} past due`,
+    14: `Important: Invoice ${inv.id} requires your attention`
+  };
+
+  const subject = inv.daysOverdue >= 14
+    ? subjectMap[14]
+    : inv.daysOverdue >= 7
+    ? subjectMap[7]
+    : inv.daysOverdue >= 1
+    ? subjectMap[1]
+    : subjectMap[0];
+
+  document.getElementById('previewTo').textContent = `${inv.client} <${inv.email}>`;
+  document.getElementById('previewSubject').textContent = subject;
+  document.getElementById('previewBody').innerHTML = `
+    <p class="greeting">Hi ${inv.client.split(' ')[0]},</p>
+    <p>Hope things are going well! I'm just following up on invoice <strong>${inv.id}</strong> for <strong>$${inv.amount.toLocaleString()}</strong>, which was due ${dayLabel} ago.</p>
+    <p>If you've already sent payment, please disregard this note. Otherwise, you can pay quickly using the link below:</p>
+    <a class="pay-btn" href="#" onclick="return false;">Pay $${inv.amount.toLocaleString()} →</a>
+    <p>If you have any questions or need to discuss payment terms, just reply to this email and we'll sort it out.</p>
+    <p class="closing">Thanks so much,<br><strong>Acme Co.</strong></p>
+  `;
+
+  document.getElementById('emailModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('emailModal').classList.remove('open');
+  currentInvoice = null;
+}
+
+function sendReminder() {
+  if (!currentInvoice) return;
+  currentInvoice.reminders++;
+  closeModal();
+  showToast(`Reminder sent to ${currentInvoice.client} ✓`);
+  renderTable(currentFilter);
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+// ─── INIT ───
+document.getElementById('howItWorks').style.display = 'none';
+
+// Close modal on overlay click
+document.getElementById('emailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
